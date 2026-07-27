@@ -1,0 +1,65 @@
+apiVersion: platform.confluent.io/v1beta1
+kind: ControlCenter
+metadata:
+  name: controlcenter
+  namespace: prod
+  annotations:
+    platform.confluent.io/use-log4j1: "true"
+
+spec:
+  replicas: 1
+
+  image:
+    application: docker.io/confluentinc/cp-enterprise-control-center:7.9.8
+    init: docker.io/confluentinc/confluent-init-container:3.3.0
+    pullPolicy: IfNotPresent
+
+  dataVolumeCapacity: 10G
+
+  podTemplate:
+    resources:
+      requests:
+        cpu: "2"
+        memory: "6Gi"
+      limits:
+        cpu: "4"
+        memory: "8Gi"
+
+  storageClass:
+    name: prod-retain
+
+  dependencies:
+    kafka:
+      bootstrapEndpoint: kafka.prod.svc.cluster.local:9071
+      authentication:
+        type: plain
+        jaasConfig:
+          secretRef: c3-kafka-sasl-client
+      tls:
+        enabled: false
+
+    # Optional: lets Control Center display/manage Schema Registry.
+    schemaRegistry:
+      url: http://schemaregistry.prod.svc.cluster.local:8081
+      tls:
+        enabled: false
+
+    # Optional: lets Control Center display/manage Connect.
+    connect:
+      - name: connect
+        url: http://connect.prod.svc.cluster.local:8083
+        tls:
+          enabled: false
+
+  configOverrides:
+    jvm:
+      - "-Xms2g"
+      - "-Xmx4g"
+
+    server:
+      - confluent.controlcenter.mode.enable=management
+      
+      - confluent.controlcenter.internal.topics.replication=3
+      - confluent.controlcenter.command.topic.replication=3
+      - confluent.monitoring.interceptor.topic.replication=3
+      - confluent.metrics.topic.replication=3
