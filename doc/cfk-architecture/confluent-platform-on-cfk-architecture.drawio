@@ -1,0 +1,248 @@
+<mxGraphModel dx="2000" dy="1400" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2000" pageHeight="1400" math="0" shadow="0" background="#F6F8FC">
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+
+    <!-- Page title -->
+    <mxCell id="title" value="Confluent Platform on CFK" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=32;fontStyle=1;fontColor=#14213D;" vertex="1" parent="1">
+      <mxGeometry x="50" y="20" width="1200" height="44" as="geometry"/>
+    </mxCell>
+    <mxCell id="subtitle" value="Manifest deployment, Kubernetes reconciliation, and runtime component flow" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=16;fontColor=#52627A;" vertex="1" parent="1">
+      <mxGeometry x="50" y="65" width="1200" height="30" as="geometry"/>
+    </mxCell>
+    <mxCell id="badge-control" value="CONTROL PLANE" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fillColor=#E8F1FF;strokeColor=#3B82F6;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#1D4ED8;align=center;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="1450" y="35" width="145" height="36" as="geometry"/>
+    </mxCell>
+    <mxCell id="badge-reconcile" value="RECONCILIATION" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fillColor=#FFF4E5;strokeColor=#F59E0B;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#B45309;align=center;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="1610" y="35" width="145" height="36" as="geometry"/>
+    </mxCell>
+    <mxCell id="badge-runtime" value="RUNTIME" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fillColor=#F2EEFF;strokeColor=#8B5CF6;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#6D28D9;align=center;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="1770" y="35" width="120" height="36" as="geometry"/>
+    </mxCell>
+
+    <!-- Kubernetes lane -->
+    <mxCell id="k8s-panel" value="" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B8C7DD;strokeWidth=2;shadow=1;" vertex="1" parent="1">
+      <mxGeometry x="50" y="125" width="1900" height="350" as="geometry"/>
+    </mxCell>
+    <mxCell id="k8s-header" value="KUBERNETES ARCHITECTURE" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#E8F1FF;strokeColor=#3B82F6;strokeWidth=2;fontFamily=Helvetica;fontSize=21;fontStyle=1;fontColor=#164E8A;align=left;spacingLeft=22;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="50" y="125" width="1900" height="55" as="geometry"/>
+    </mxCell>
+    <mxCell id="k8s-caption" value="API-driven desired state, built-in controllers, scheduling, node execution, and health observation" style="text;html=1;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;fontFamily=Helvetica;fontSize=13;fontColor=#52627A;" vertex="1" parent="1">
+      <mxGeometry x="950" y="138" width="940" height="28" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="manifests" value="&lt;b&gt;1  RECOMMENDED APPLY ORDER&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Namespace → StorageClass&lt;br&gt;CFK Helm / CRDs → Secrets&lt;br&gt;KRaft → Kafka&lt;br&gt;Connect / Schema Registry / C3&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#F8FBFF;strokeColor=#3B82F6;strokeWidth=2;fontFamily=Helvetica;fontSize=16;fontColor=#173B67;align=left;spacingLeft=16;spacingRight=12;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="90" y="220" width="270" height="160" as="geometry"/>
+    </mxCell>
+    <mxCell id="kubectl" value="&lt;b&gt;2  KUBECTL / GITOPS&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;kubeconfig selects cluster&lt;br&gt;Authenticated HTTPS request&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#F8FBFF;strokeColor=#3B82F6;strokeWidth=2;fontFamily=Helvetica;fontSize=16;fontColor=#173B67;align=center;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="410" y="245" width="220" height="115" as="geometry"/>
+    </mxCell>
+    <mxCell id="api" value="&lt;b&gt;3  KUBERNETES API SERVER&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Authentication · RBAC authorization&lt;br&gt;Admission + CRD schema validation&lt;br&gt;Single API hub for all controllers&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#DCEBFF;strokeColor=#2563EB;strokeWidth=3;fontFamily=Helvetica;fontSize=16;fontStyle=0;fontColor=#12355B;align=center;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="690" y="210" width="280" height="185" as="geometry"/>
+    </mxCell>
+    <mxCell id="etcd" value="&lt;b&gt;4  ETCD&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Desired state + status&lt;br&gt;resourceVersion history&lt;/font&gt;" style="shape=cylinder3;boundedLbl=1;whiteSpace=wrap;html=1;fillColor=#EDF5FF;strokeColor=#3B82F6;strokeWidth=2;fontFamily=Helvetica;fontSize=16;fontColor=#173B67;align=center;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="1025" y="245" width="200" height="115" as="geometry"/>
+    </mxCell>
+    <mxCell id="controllers" value="&lt;b&gt;8  NATIVE CONTROLLERS&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;StatefulSet / Deployment&lt;br&gt;Service / Endpoints&lt;br&gt;PVC / PV binding&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#F8FBFF;strokeColor=#3B82F6;strokeWidth=2;fontFamily=Helvetica;fontSize=16;fontColor=#173B67;align=center;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="1280" y="225" width="265" height="155" as="geometry"/>
+    </mxCell>
+    <mxCell id="kubelet" value="&lt;b&gt;9  SCHEDULER + KUBELET&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Choose an eligible node&lt;br&gt;Mount Secrets, ConfigMaps + PVCs&lt;br&gt;Pull images · start containers&lt;br&gt;Run readiness / liveness probes&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#DFF7F4;strokeColor=#0F9D8A;strokeWidth=2;fontFamily=Helvetica;fontSize=16;fontColor=#135C55;align=center;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="1600" y="220" width="280" height="165" as="geometry"/>
+    </mxCell>
+    <mxCell id="api-note" value="Only the API Server reads or writes etcd. Controllers communicate by watching and updating API resources." style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#F5F8FC;strokeColor=#CBD5E1;fontFamily=Helvetica;fontSize=12;fontColor=#52627A;align=center;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="390" y="420" width="1110" height="34" as="geometry"/>
+    </mxCell>
+
+    <!-- CFK lane -->
+    <mxCell id="cfk-panel" value="" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#E3BF78;strokeWidth=2;shadow=1;" vertex="1" parent="1">
+      <mxGeometry x="50" y="500" width="1900" height="325" as="geometry"/>
+    </mxCell>
+    <mxCell id="cfk-header" value="CONFLUENT FOR KUBERNETES (CFK)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFF4E5;strokeColor=#F59E0B;strokeWidth=2;fontFamily=Helvetica;fontSize=21;fontStyle=1;fontColor=#9A4E00;align=left;spacingLeft=22;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="50" y="500" width="1900" height="55" as="geometry"/>
+    </mxCell>
+    <mxCell id="cfk-caption" value="Custom-resource control plane: watches Confluent CRs and converges Kubernetes child resources" style="text;html=1;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;fontFamily=Helvetica;fontSize=13;fontColor=#6B5A42;" vertex="1" parent="1">
+      <mxGeometry x="930" y="514" width="960" height="28" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="cfk-foundation" value="&lt;b&gt;CFK FOUNDATION&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Installed once with Helm&lt;br&gt;CRDs + validation webhook&lt;br&gt;Operator Deployment&lt;br&gt;ServiceAccount + RBAC&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFF9EF;strokeColor=#F59E0B;strokeWidth=2;fontFamily=Helvetica;fontSize=16;fontColor=#82430B;align=center;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="90" y="590" width="285" height="145" as="geometry"/>
+    </mxCell>
+    <mxCell id="cfk-operator" value="&lt;b&gt;5  CFK OPERATOR&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Watches add / modify / delete&lt;br&gt;events through the API Server&lt;br&gt;Uses its ServiceAccount + RBAC&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFF0D3;strokeColor=#E38B00;strokeWidth=3;fontFamily=Helvetica;fontSize=16;fontColor=#7A3D00;align=center;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="450" y="590" width="290" height="145" as="geometry"/>
+    </mxCell>
+    <mxCell id="cfk-reconcile" value="&lt;b&gt;6  RECONCILIATION LOOP&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Observe actual children&lt;br&gt;Compare against CR &lt;i&gt;spec&lt;/i&gt;&lt;br&gt;Compute changes · retry safely&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFE6B8;strokeColor=#D97706;strokeWidth=3;fontFamily=Helvetica;fontSize=16;fontColor=#713C09;align=center;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="820" y="590" width="300" height="145" as="geometry"/>
+    </mxCell>
+    <mxCell id="cfk-managed" value="&lt;b&gt;7  CFK-MANAGED OBJECTS&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Create / patch through the API&lt;br&gt;StatefulSets · Services · ConfigMaps&lt;br&gt;PVC templates · PDBs · Pod config&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFF0D3;strokeColor=#E38B00;strokeWidth=2;fontFamily=Helvetica;fontSize=16;fontColor=#7A3D00;align=center;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="1190" y="590" width="330" height="145" as="geometry"/>
+    </mxCell>
+    <mxCell id="cfk-status" value="&lt;b&gt;STATUS WRITER&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;&lt;i&gt;.status&lt;/i&gt; · Ready&lt;br&gt;conditions + observedGeneration&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#F4EDFF;strokeColor=#8B5CF6;strokeWidth=2;fontFamily=Helvetica;fontSize=15;fontColor=#5B21B6;align=center;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="1580" y="620" width="190" height="105" as="geometry"/>
+    </mxCell>
+    <mxCell id="cfk-loop-note" value="CONTINUOUS: spec change · deletion · drift · failed child → observe and reconcile again" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#F4EDFF;strokeColor=#A78BFA;dashed=1;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#6D28D9;align=center;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="530" y="760" width="1010" height="38" as="geometry"/>
+    </mxCell>
+    <mxCell id="cfk-data-note" value="CFK is control plane only — producer, consumer, and component data traffic does not pass through the operator." style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#82430B;" vertex="1" parent="1">
+      <mxGeometry x="120" y="797" width="1710" height="20" as="geometry"/>
+    </mxCell>
+
+    <!-- Confluent Platform lane -->
+    <mxCell id="cp-panel" value="" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B7A4E8;strokeWidth=2;shadow=1;" vertex="1" parent="1">
+      <mxGeometry x="50" y="850" width="1900" height="470" as="geometry"/>
+    </mxCell>
+    <mxCell id="cp-header" value="CONFLUENT PLATFORM RUNTIME" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#F2EEFF;strokeColor=#8B5CF6;strokeWidth=2;fontFamily=Helvetica;fontSize=21;fontStyle=1;fontColor=#5B21B6;align=left;spacingLeft=22;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="50" y="850" width="1900" height="55" as="geometry"/>
+    </mxCell>
+    <mxCell id="cp-caption" value="Pods and services created by Kubernetes; runtime traffic remains inside this layer" style="text;html=1;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;fontFamily=Helvetica;fontSize=13;fontColor=#655A7D;" vertex="1" parent="1">
+      <mxGeometry x="990" y="864" width="900" height="28" as="geometry"/>
+    </mxCell>
+    <mxCell id="cp-runtime-pill" value="&lt;b&gt;10  PODS SCHEDULED + CONTAINERS STARTED&lt;/b&gt;" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fillColor=#E7F7F4;strokeColor=#0F9D8A;strokeWidth=2;fontFamily=Helvetica;fontSize=13;fontColor=#135C55;align=center;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="1610" y="920" width="270" height="46" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="kraft" value="&lt;b&gt;KRAFT CONTROLLER QUORUM&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;kraftcontroller-0 · -1 · -2&lt;br&gt;Kafka cluster metadata&lt;br&gt;Controller listener + quorum&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#F4EDFF;strokeColor=#8B5CF6;strokeWidth=3;fontFamily=Helvetica;fontSize=16;fontColor=#54209A;align=center;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="100" y="975" width="300" height="175" as="geometry"/>
+    </mxCell>
+    <mxCell id="kafka" value="&lt;b&gt;KAFKA BROKER CLUSTER&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;kafka-0 · kafka-1 · kafka-2&lt;br&gt;Topic partitions + record log segments&lt;br&gt;Internal / external / replication listeners&lt;br&gt;SASL + TLS as configured&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#E5F7F4;strokeColor=#0F9D8A;strokeWidth=3;fontFamily=Helvetica;fontSize=17;fontColor=#135C55;align=center;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="490" y="945" width="370" height="235" as="geometry"/>
+    </mxCell>
+    <mxCell id="connect" value="&lt;b&gt;CONNECT&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;connect-0 · REST 8083&lt;br&gt;Connector tasks read/write Kafka&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#F8F6FF;strokeColor=#8B5CF6;strokeWidth=2;fontFamily=Helvetica;fontSize=16;fontColor=#54209A;align=center;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="1020" y="935" width="285" height="110" as="geometry"/>
+    </mxCell>
+    <mxCell id="c3" value="&lt;b&gt;CONTROL CENTER&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;controlcenter-0 · UI/API 9021&lt;br&gt;Monitoring + administration&lt;br&gt;Calls Connect and SR REST APIs&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFF0D3;strokeColor=#E38B00;strokeWidth=2;fontFamily=Helvetica;fontSize=16;fontColor=#7A3D00;align=center;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="1390" y="995" width="290" height="130" as="geometry"/>
+    </mxCell>
+    <mxCell id="sr" value="&lt;b&gt;SCHEMA REGISTRY&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;schemaregistry-0 · REST 8081&lt;br&gt;Schema API + Kafka-backed storage&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#F8F6FF;strokeColor=#8B5CF6;strokeWidth=2;fontFamily=Helvetica;fontSize=16;fontColor=#54209A;align=center;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="1020" y="1090" width="285" height="110" as="geometry"/>
+    </mxCell>
+    <mxCell id="storage" value="&lt;b&gt;PERSISTENT STORAGE&lt;/b&gt;  ·  PVC → PV → backing disk  ·  Kafka PVCs hold records  ·  KRaft PVCs hold the metadata log  ·  Surviving claims can be remounted after pod recreation" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#F1F4F8;strokeColor=#7B8794;strokeWidth=2;fontFamily=Helvetica;fontSize=13;fontColor=#39475A;align=center;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="100" y="1235" width="1580" height="60" as="geometry"/>
+    </mxCell>
+
+    <!-- Forward deployment/control-plane edges -->
+    <mxCell id="edge-manifest-kubectl" value="kubectl apply -f …" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2563EB;strokeWidth=3;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=11;fontColor=#1D4ED8;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="manifests" target="kubectl">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="edge-kubectl-api" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2563EB;strokeWidth=3;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=11;fontColor=#1D4ED8;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="kubectl" target="api">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="edge-api-etcd" value="persist" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2563EB;strokeWidth=3;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=11;fontColor=#1D4ED8;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="api" target="etcd">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="edge-api-operator" value="CR watch event" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2563EB;strokeWidth=3;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=11;fontColor=#1D4ED8;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="api" target="cfk-operator">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="830" y="540"/>
+          <mxPoint x="595" y="540"/>
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="edge-foundation-operator" value="installed prerequisites" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#D97706;strokeWidth=2;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;fontFamily=Helvetica;fontSize=10;fontColor=#9A4E00;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="cfk-foundation" target="cfk-operator">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="edge-operator-reconcile" value="observe" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#D97706;strokeWidth=3;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=11;fontColor=#9A4E00;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="cfk-operator" target="cfk-reconcile">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="edge-reconcile-managed" value="create / patch" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#D97706;strokeWidth=3;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=11;fontColor=#9A4E00;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="cfk-reconcile" target="cfk-managed">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="edge-managed-controller" value="API resources observed" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2563EB;strokeWidth=3;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=11;fontColor=#1D4ED8;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="cfk-managed" target="controllers">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="1355" y="535"/>
+          <mxPoint x="1412" y="535"/>
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="edge-controller-kubelet" value="Pods + PVCs" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2563EB;strokeWidth=3;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=11;fontColor=#1D4ED8;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="controllers" target="kubelet">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="edge-kubelet-runtime" value="realize workloads" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2563EB;strokeWidth=3;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=11;fontColor=#1D4ED8;labelBackgroundColor=#FFFFFF;exitX=0.8;exitY=1;entryX=0.78;entryY=0;" edge="1" parent="1" source="kubelet" target="cp-runtime-pill">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="1820" y="470"/>
+          <mxPoint x="1820" y="835"/>
+          <mxPoint x="1820" y="835"/>
+        </Array>
+      </mxGeometry>
+    </mxCell>
+
+    <!-- Observation/status return rail -->
+    <mxCell id="edge-runtime-api-status" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#7C3AED;strokeWidth=3;dashed=1;dashPattern=8 6;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="1" source="cp-runtime-pill" target="api">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="1920" y="943"/>
+          <mxPoint x="1920" y="195"/>
+          <mxPoint x="830" y="195"/>
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="status-rail-label" value="11  STATUS · HEALTH · EVENTS · WATCH" style="text;html=1;strokeColor=none;fillColor=#F6F8FC;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=11;fontStyle=1;fontColor=#6D28D9;rotation=90;" vertex="1" parent="1">
+      <mxGeometry x="1875" y="500" width="190" height="26" as="geometry"/>
+    </mxCell>
+    <mxCell id="edge-reconcile-status" value="observed state" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#7C3AED;strokeWidth=2;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;fontFamily=Helvetica;fontSize=10;fontColor=#6D28D9;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0;entryY=0.8;" edge="1" parent="1" source="cfk-reconcile" target="cfk-status">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="970" y="750"/>
+          <mxPoint x="1550" y="750"/>
+        </Array>
+      </mxGeometry>
+    </mxCell>
+
+    <!-- Runtime component connections -->
+    <mxCell id="edge-kraft-kafka" value="metadata quorum / controller listener" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0F9D8A;strokeWidth=3;startArrow=block;startFill=1;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=10;fontColor=#135C55;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.45;" edge="1" parent="1" source="kraft" target="kafka">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="edge-connect-kafka" value="worker + connector traffic" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0F9D8A;strokeWidth=3;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=10;fontColor=#135C55;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;entryX=1;entryY=0.2;" edge="1" parent="1" source="connect" target="kafka">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="edge-c3-kafka" value="metrics + administration" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0F9D8A;strokeWidth=3;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=10;fontColor=#135C55;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="c3" target="kafka">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="edge-sr-kafka" value="schema storage + coordination" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0F9D8A;strokeWidth=3;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=10;fontColor=#135C55;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;entryX=1;entryY=0.82;" edge="1" parent="1" source="sr" target="kafka">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="edge-c3-connect" value="Connect REST" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#16A085;strokeWidth=2;dashed=1;dashPattern=5 4;endArrow=open;endFill=0;fontFamily=Helvetica;fontSize=10;fontColor=#135C55;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.12;entryX=1;entryY=0.65;" edge="1" parent="1" source="c3" target="connect">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="edge-c3-sr" value="Schema Registry REST" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#16A085;strokeWidth=2;dashed=1;dashPattern=5 4;endArrow=open;endFill=0;fontFamily=Helvetica;fontSize=10;fontColor=#135C55;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="1" source="c3" target="sr">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="1535" y="1215"/>
+          <mxPoint x="1162" y="1215"/>
+        </Array>
+      </mxGeometry>
+    </mxCell>
+
+    <!-- Storage attachments -->
+    <mxCell id="edge-kraft-storage" value="PVC" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#7B8794;strokeWidth=2;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=10;fontColor=#52627A;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.1;entryY=0;" edge="1" parent="1" source="kraft" target="storage">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="edge-kafka-storage" value="PVCs" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#7B8794;strokeWidth=2;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=10;fontColor=#52627A;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.36;entryY=0;" edge="1" parent="1" source="kafka" target="storage">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+
+    <!-- Footer legend and readiness note -->
+    <mxCell id="legend-blue-line" value="" style="shape=line;html=1;strokeColor=#2563EB;strokeWidth=3;endArrow=block;endFill=1;" vertex="1" parent="1">
+      <mxGeometry x="70" y="1342" width="70" height="10" as="geometry"/>
+    </mxCell>
+    <mxCell id="legend-blue-text" value="Deployment / control flow" style="text;html=1;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=11;fontColor=#39475A;align=left;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="145" y="1330" width="175" height="34" as="geometry"/>
+    </mxCell>
+    <mxCell id="legend-green-line" value="" style="shape=line;html=1;strokeColor=#0F9D8A;strokeWidth=3;endArrow=block;endFill=1;" vertex="1" parent="1">
+      <mxGeometry x="335" y="1342" width="70" height="10" as="geometry"/>
+    </mxCell>
+    <mxCell id="legend-green-text" value="Runtime connection" style="text;html=1;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=11;fontColor=#39475A;align=left;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="410" y="1330" width="150" height="34" as="geometry"/>
+    </mxCell>
+    <mxCell id="legend-purple-line" value="" style="shape=line;html=1;strokeColor=#7C3AED;strokeWidth=3;dashed=1;dashPattern=8 6;endArrow=block;endFill=1;" vertex="1" parent="1">
+      <mxGeometry x="575" y="1342" width="70" height="10" as="geometry"/>
+    </mxCell>
+    <mxCell id="legend-purple-text" value="Status / reconciliation feedback" style="text;html=1;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=11;fontColor=#39475A;align=left;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="650" y="1330" width="215" height="34" as="geometry"/>
+    </mxCell>
+    <mxCell id="readiness-note" value="Logical readiness: KRaft quorum → Kafka → Connect / Schema Registry / Control Center. Kubernetes may create resources concurrently; this is not a guaranteed serial startup order." style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#FFF9EF;strokeColor=#E3BF78;fontFamily=Helvetica;fontSize=11;fontColor=#6B4B20;align=center;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="900" y="1328" width="1020" height="42" as="geometry"/>
+    </mxCell>
+  </root>
+</mxGraphModel>
