@@ -1,6 +1,7 @@
 namespaced: true
 
 namespaceList:
-  - prod
+  - cfk-system
+  - production
 
 replicas: 2

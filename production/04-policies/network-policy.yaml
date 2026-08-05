@@ -1,15 +1,21 @@
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: allow-prod-namespace-ingress
-  namespace: prod
+  name: allow-production-and-cfk-ingress
+  namespace: production
 
 spec:
   podSelector: {}
   policyTypes:
-  - Ingress
+    - Ingress
   ingress:
     - from:
-      - namespaceSelector:
-          matchLabels:
-            kubernetes.io/metadata.name: prod
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: production
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: cfk-system
+          podSelector:
+            matchLabels:
+              app: confluent-operator

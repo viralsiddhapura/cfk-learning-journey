@@ -1,0 +1,22 @@
+apiVersion: platform.confluent.io/v1beta1
+kind: Connector
+metadata:
+  name: sample-datagen-source
+  namespace: production
+spec:
+  connectClusterRef:
+    name: connect
+    namespace: production
+  class: io.confluent.kafka.connect.datagen.DatagenConnector
+  taskMax: 1
+  configs:
+    kafka.topic: sample-users
+    quickstart: users
+    max.interval: "1000"
+    iterations: "-1"
+    key.converter: org.apache.kafka.connect.storage.StringConverter
+    value.converter: org.apache.kafka.connect.json.JsonConverter
+    value.converter.schemas.enable: "false"
+  restartPolicy:
+    type: OnFailure
+    maxRetry: 10
