@@ -19,6 +19,13 @@
 *.keystore
 *.truststore
 
+# Generated CFK mTLS lab material (private keys, CSRs, and passphrases)
+production-mtls/02-security/runtime/
+production/02-security/runtime/pki/
+**/privkey.pem
+**/ca-key.pem
+**/ca-passphrase
+
 .env
 .env.*
 !*.env.example
