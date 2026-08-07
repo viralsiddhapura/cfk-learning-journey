@@ -1,0 +1,66 @@
+apiVersion: platform.confluent.io/v1beta1
+kind: ControlCenter
+metadata:
+  name: controlcenter
+  namespace: production-mtls
+  annotations:
+    platform.confluent.io/use-log4j1: "true"
+spec:
+  replicas: 1
+
+  image:
+    application: docker.io/confluentinc/cp-enterprise-control-center:7.9.8
+    init: docker.io/confluentinc/confluent-init-container:3.3.0
+    pullPolicy: IfNotPresent
+
+  dataVolumeCapacity: 10G
+
+  podTemplate:
+    resources:
+      requests:
+        cpu: "2"
+        memory: "6Gi"
+      limits:
+        cpu: "4"
+        memory: "8Gi"
+
+  storageClass:
+    name: production-retain
+
+  # Used as both the Control Center HTTPS server certificate and its mTLS
+  # client identity when it connects to Kafka.
+  tls:
+    secretRef: tls-controlcenter
+
+  dependencies:
+    kafka:
+      bootstrapEndpoint: kafka.production-mtls.svc.cluster.local:9071
+      authentication:
+        type: mtls
+      tls:
+        enabled: true
+
+    # These two REST dependencies use server-authenticated TLS in this lab.
+    # Enabling mTLS on those REST APIs is a separate security boundary.
+    schemaRegistry:
+      url: https://schemaregistry.production-mtls.svc.cluster.local:8081
+      tls:
+        enabled: true
+
+    connect:
+      - name: connect
+        url: https://connect.production-mtls.svc.cluster.local:8083
+        tls:
+          enabled: true
+
+  configOverrides:
+    jvm:
+      - "-Xms2g"
+      - "-Xmx4g"
+    server:
+      - confluent.controlcenter.mode.enable=all
+      - confluent.controlcenter.internal.topics.replication=3
+      - confluent.controlcenter.command.topic.replication=3
+      - confluent.monitoring.interceptor.topic.replication=3
+      - confluent.metrics.topic.replication=3
+

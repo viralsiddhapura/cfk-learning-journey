@@ -1,0 +1,7 @@
+namespaced: true
+
+namespaceList:
+  - cfk-system
+  - production-mtls
+
+replicas: 2

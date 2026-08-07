@@ -1,0 +1,91 @@
+apiVersion: platform.confluent.io/v1beta1
+kind: Kafka
+metadata:
+  name: kafka
+  namespace: production-mtls
+  annotations:
+    platform.confluent.io/use-log4j1: "true"
+    platform.confluent.io/broker-id-offset: "100"
+spec:
+  replicas: 3
+
+  image:
+    application: docker.io/confluentinc/cp-server:7.9.8
+    init: docker.io/confluentinc/confluent-init-container:3.3.0
+    pullPolicy: IfNotPresent
+
+  dataVolumeCapacity: 10G
+
+  storageClass:
+    name: production-retain
+
+  # This repository runs on a single-node Docker/KIND lab. Set this to true
+  # only when at least three schedulable worker nodes are available.
+  oneReplicaPerNode: false
+
+  pdb:
+    enabled: true
+    maxUnavailable: 1
+
+  # This certificate is Kafka's server identity and its client identity when
+  # brokers connect to KRaft or to one another.
+  tls:
+    secretRef: tls-kafka
+
+  listeners:
+    internal:
+      authentication:
+        type: mtls
+        principalMappingRules:
+          - 'RULE:.*CN[ ]*=[ ]*([a-zA-Z0-9._-]+).*/$1/'
+          - DEFAULT
+        mtls:
+          sslClientAuthentication: required
+      tls:
+        enabled: true
+
+    replication:
+      authentication:
+        type: mtls
+        principalMappingRules:
+          - 'RULE:.*CN[ ]*=[ ]*([a-zA-Z0-9._-]+).*/$1/'
+          - DEFAULT
+        mtls:
+          sslClientAuthentication: required
+      tls:
+        enabled: true
+
+  dependencies:
+    kRaftController:
+      clusterRef:
+        name: kraftcontroller
+        namespace: production-mtls
+      controllerListener:
+        authentication:
+          type: mtls
+        tls:
+          enabled: true
+
+  metricReporter:
+    enabled: true
+    replicationFactor: 3
+    authentication:
+      type: mtls
+    tls:
+      enabled: true
+
+  services:
+    kafkaRest:
+      tls:
+        enabled: true
+
+  configOverrides:
+    server:
+      - inter.broker.protocol.version=3.9
+      - default.replication.factor=3
+      - min.insync.replicas=2
+      - offsets.topic.replication.factor=3
+      - transaction.state.log.replication.factor=3
+      - transaction.state.log.min.isr=2
+      - auto.create.topics.enable=false
+      - unclean.leader.election.enable=false

@@ -1,0 +1,33 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: mtls-client
+  namespace: production-mtls
+  labels:
+    app: mtls-client
+spec:
+  automountServiceAccountToken: false
+  restartPolicy: Never
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+  containers:
+    - name: client
+      image: docker.io/confluentinc/cp-server:7.9.8
+      imagePullPolicy: IfNotPresent
+      command:
+        - /bin/sh
+        - -c
+        - "exec tail -f /dev/null"
+      volumeMounts:
+        - name: client-certificate
+          mountPath: /mnt/client
+          readOnly: true
+  volumes:
+    - name: client-certificate
+      secret:
+        secretName: tls-kafka-admin
+        defaultMode: 0440
