@@ -1,0 +1,22 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-oauth-lab-to-kafka
+  namespace: production-mtls
+  labels:
+    app.kubernetes.io/managed-by: cfk-oauth-mtls-lab
+    app.kubernetes.io/part-of: oauth-mtls-approach-b
+spec:
+  podSelector:
+    matchLabels:
+      app: kafka
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: oauth-mtls-lab
+      ports:
+        - protocol: TCP
+          port: 9094

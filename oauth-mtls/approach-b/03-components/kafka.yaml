@@ -1,0 +1,124 @@
+apiVersion: platform.confluent.io/v1beta1
+kind: Kafka
+metadata:
+  name: kafka
+  namespace: production-mtls
+  annotations:
+    platform.confluent.io/use-log4j1: "true"
+    platform.confluent.io/broker-id-offset: "100"
+spec:
+  replicas: 3
+
+  image:
+    application: docker.io/confluentinc/cp-server:7.9.8
+    init: docker.io/confluentinc/confluent-init-container:3.3.0
+    pullPolicy: IfNotPresent
+
+  dataVolumeCapacity: 10G
+
+  storageClass:
+    name: production-retain
+
+  # This repository runs on a single-node Docker/KIND lab. Set this to true
+  # only when at least three schedulable worker nodes are available.
+  oneReplicaPerNode: false
+
+  pdb:
+    enabled: true
+    maxUnavailable: 1
+
+  # This global certificate remains Kafka's identity for its original mTLS
+  # listeners and for Kafka-to-KRaft communication.
+  tls:
+    secretRef: tls-kafka
+
+  # Kafka's JVM uses this composite truststore only for outbound HTTPS to the
+  # Keycloak JWKS endpoint. It contains the image's default CAs plus the lab CA.
+  mountedVolumes:
+    volumes:
+      - name: idp-jvm-truststore
+        secret:
+          secretName: idp-jvm-truststore
+    volumeMounts:
+      - name: idp-jvm-truststore
+        mountPath: /mnt/idp-trust
+        readOnly: true
+
+  listeners:
+    internal:
+      authentication:
+        type: mtls
+        principalMappingRules:
+          - 'RULE:.*CN[ ]*=[ ]*([a-zA-Z0-9._-]+).*/$1/'
+          - DEFAULT
+        mtls:
+          sslClientAuthentication: required
+      tls:
+        enabled: true
+
+    replication:
+      authentication:
+        type: mtls
+        principalMappingRules:
+          - 'RULE:.*CN[ ]*=[ ]*([a-zA-Z0-9._-]+).*/$1/'
+          - DEFAULT
+        mtls:
+          sslClientAuthentication: required
+      tls:
+        enabled: true
+
+    # This is additive. It does not replace either original mTLS listener.
+    custom:
+      - name: oauth
+        port: 9094
+        authentication:
+          type: oauth
+          oauthSettings:
+            audience: kafka
+            expectedIssuer: https://keycloak.oauth-mtls-lab.svc.cluster.local:8443/realms/cfk-oauth
+            jwksEndpointUri: https://keycloak.oauth-mtls-lab.svc.cluster.local:8443/realms/cfk-oauth/protocol/openid-connect/certs
+            subClaimName: azp
+            groupsClaimName: groups
+        tls:
+          enabled: true
+          secretRef: tls-kafka-oauth
+
+  dependencies:
+    kRaftController:
+      clusterRef:
+        name: kraftcontroller
+        namespace: production-mtls
+      controllerListener:
+        authentication:
+          type: mtls
+        tls:
+          enabled: true
+
+  metricReporter:
+    enabled: true
+    replicationFactor: 3
+    authentication:
+      type: mtls
+    tls:
+      enabled: true
+
+  services:
+    kafkaRest:
+      tls:
+        enabled: true
+
+  configOverrides:
+    jvm:
+      - -Djavax.net.ssl.trustStoreType=JKS
+      - -Djavax.net.ssl.trustStore=/mnt/idp-trust/truststore.jks
+      - -Djavax.net.ssl.trustStorePassword=changeit
+      - -Dorg.apache.kafka.sasl.oauthbearer.allowed.urls=https://keycloak.oauth-mtls-lab.svc.cluster.local:8443/realms/cfk-oauth/protocol/openid-connect/certs
+    server:
+      - inter.broker.protocol.version=3.9
+      - default.replication.factor=3
+      - min.insync.replicas=2
+      - offsets.topic.replication.factor=3
+      - transaction.state.log.replication.factor=3
+      - transaction.state.log.min.isr=2
+      - auto.create.topics.enable=false
+      - unclean.leader.election.enable=false

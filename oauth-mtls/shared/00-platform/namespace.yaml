@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: oauth-mtls-lab
+  labels:
+    environment: oauth-mtls-lab
+    app.kubernetes.io/part-of: cfk-oauth-learning
+

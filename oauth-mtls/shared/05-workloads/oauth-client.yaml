@@ -1,0 +1,115 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: oauth-client
+  namespace: oauth-mtls-lab
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: oauth-client
+  namespace: oauth-mtls-lab
+  labels:
+    app: oauth-client
+    app.kubernetes.io/part-of: cfk-oauth-learning
+spec:
+  serviceAccountName: oauth-client
+  automountServiceAccountToken: false
+  restartPolicy: Always
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+  containers:
+    - name: client
+      image: docker.io/confluentinc/cp-server:7.9.8
+      imagePullPolicy: IfNotPresent
+      command:
+        - /bin/sh
+        - -ec
+      args:
+        - |
+          client_id=$(cat /mnt/oauth/clientId)
+          client_secret=$(cat /mnt/oauth/clientSecret)
+
+          umask 077
+          cat > /mnt/config/client.properties <<EOF
+          security.protocol=SASL_SSL
+          sasl.mechanism=OAUTHBEARER
+          sasl.login.callback.handler.class=org.apache.kafka.common.security.oauthbearer.secured.OAuthBearerLoginCallbackHandler
+          sasl.login.connect.timeout.ms=15000
+          sasl.login.read.timeout.ms=15000
+          sasl.oauthbearer.token.endpoint.url=${OAUTH_TOKEN_ENDPOINT}
+          sasl.jaas.config=org.apache.kafka.common.security.oauthbearer.OAuthBearerLoginModule required clientId="${client_id}" clientSecret="${client_secret}";
+          ssl.truststore.type=JKS
+          ssl.truststore.location=/mnt/trust/truststore.jks
+          ssl.truststore.password=changeit
+          ssl.endpoint.identification.algorithm=https
+          EOF
+
+          unset client_id client_secret
+          exec tail -f /dev/null
+      env:
+        - name: KAFKA_BOOTSTRAP
+          valueFrom:
+            configMapKeyRef:
+              name: oauth-test-settings
+              key: bootstrapEndpoint
+        - name: OAUTH_TOKEN_ENDPOINT
+          valueFrom:
+            configMapKeyRef:
+              name: oauth-test-settings
+              key: tokenEndpoint
+        - name: KAFKA_OPTS
+          value: >-
+            -Djavax.net.ssl.trustStoreType=JKS
+            -Djavax.net.ssl.trustStore=/mnt/trust/truststore.jks
+            -Djavax.net.ssl.trustStorePassword=changeit
+            -Dorg.apache.kafka.sasl.oauthbearer.allowed.urls=$(OAUTH_TOKEN_ENDPOINT)
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          cpu: 500m
+          memory: 1Gi
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+            - ALL
+      volumeMounts:
+        - name: oauth-credentials
+          mountPath: /mnt/oauth
+          readOnly: true
+        - name: wrong-audience-credentials
+          mountPath: /mnt/wrong-oauth
+          readOnly: true
+        - name: oauth-trust
+          mountPath: /mnt/trust
+          readOnly: true
+        - name: generated-config
+          mountPath: /mnt/config
+  volumes:
+    - name: oauth-credentials
+      secret:
+        secretName: oauth-kafka-cli
+        defaultMode: 0440
+    - name: wrong-audience-credentials
+      secret:
+        secretName: oauth-wrong-audience
+        defaultMode: 0440
+    - name: oauth-trust
+      secret:
+        secretName: oauth-client-truststore
+        defaultMode: 0440
+    - name: generated-config
+      emptyDir:
+        medium: Memory
+

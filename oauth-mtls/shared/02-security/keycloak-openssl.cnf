@@ -1,0 +1,28 @@
+[req]
+prompt = no
+distinguished_name = dn
+req_extensions = req_ext
+
+[dn]
+CN = keycloak.oauth-mtls-lab.svc.cluster.local
+O = CFK Learning Lab
+
+[req_ext]
+subjectAltName = @alt_names
+
+[leaf_ext]
+basicConstraints = critical,CA:FALSE
+keyUsage = critical,digitalSignature,keyEncipherment
+extendedKeyUsage = serverAuth
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid,issuer
+subjectAltName = @alt_names
+
+[alt_names]
+DNS.1 = keycloak
+DNS.2 = keycloak.oauth-mtls-lab
+DNS.3 = keycloak.oauth-mtls-lab.svc
+DNS.4 = keycloak.oauth-mtls-lab.svc.cluster.local
+DNS.5 = localhost
+IP.1 = 127.0.0.1
+

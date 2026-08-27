@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: oauth-test-settings
+  namespace: oauth-mtls-lab
+data:
+  bootstrapEndpoint: kafka.oauth-mtls-lab.svc.cluster.local:9094
+  tokenEndpoint: https://keycloak.oauth-mtls-lab.svc.cluster.local:8443/realms/cfk-oauth/protocol/openid-connect/token

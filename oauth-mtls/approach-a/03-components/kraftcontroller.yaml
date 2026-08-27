@@ -1,0 +1,36 @@
+apiVersion: platform.confluent.io/v1beta1
+kind: KRaftController
+metadata:
+  name: kraftcontroller
+  namespace: oauth-mtls-lab
+  annotations:
+    platform.confluent.io/use-log4j1: "true"
+spec:
+  # Disposable learning topology: there is no controller quorum redundancy.
+  replicas: 1
+
+  image:
+    application: docker.io/confluentinc/cp-server:7.9.8
+    init: docker.io/confluentinc/confluent-init-container:3.3.0
+    pullPolicy: IfNotPresent
+
+  dataVolumeCapacity: 10G
+  storageClass:
+    name: standard
+  oneReplicaPerNode: false
+
+  # PEM Secret keys: fullchain.pem, privkey.pem, and cacerts.pem.
+  tls:
+    secretRef: tls-kraftcontroller
+
+  listeners:
+    controller:
+      authentication:
+        type: mtls
+        principalMappingRules:
+          - 'RULE:.*CN[ ]*=[ ]*([a-zA-Z0-9._-]+).*/$1/'
+          - DEFAULT
+        mtls:
+          sslClientAuthentication: required
+      tls:
+        enabled: true
