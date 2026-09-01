@@ -1,0 +1,15 @@
+# 6 partitions across 3 brokers so the producer is forced to talk to EVERY
+# broker - this is what actually exercises the per-broker LoadBalancers.
+apiVersion: platform.confluent.io/v1beta1
+kind: KafkaTopic
+metadata:
+  name: orders
+  namespace: kafka-lb-lab
+spec:
+  replicas: 3
+  partitionCount: 6
+  kafkaClusterRef:
+    name: kafka
+    namespace: kafka-lb-lab
+  configs:
+    min.insync.replicas: "2"

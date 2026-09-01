@@ -1,0 +1,37 @@
+# Schema Registry - 2 replicas.
+# Both replicas are ACTIVE for reads; writes are coordinated through a Kafka
+# based leader election, so a plain round-robin LoadBalancer in front of them
+# is safe (unlike the Kafka brokers themselves).
+apiVersion: platform.confluent.io/v1beta1
+kind: SchemaRegistry
+metadata:
+  name: schemaregistry
+  namespace: kafka-lb-lab
+spec:
+  replicas: 2
+
+  image:
+    application: docker.io/confluentinc/cp-schema-registry:7.9.8
+    init: docker.io/confluentinc/confluent-init-container:3.3.0
+    pullPolicy: IfNotPresent
+
+  podTemplate:
+    resources:
+      requests:
+        cpu: 100m
+        memory: 700Mi
+      limits:
+        cpu: "1"
+        memory: 1500Mi
+
+  dependencies:
+    kafka:
+      # Schema Registry lives INSIDE the cluster, so it uses the INTERNAL
+      # listener (9071) and never touches the LoadBalancers.
+      bootstrapEndpoint: kafka.kafka-lb-lab.svc.cluster.local:9071
+      tls:
+        enabled: false
+
+  configOverrides:
+    server:
+      - kafkastore.topic.replication.factor=3

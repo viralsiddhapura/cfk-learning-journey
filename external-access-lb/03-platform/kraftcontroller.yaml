@@ -1,0 +1,39 @@
+# KRaft controller quorum - 3 replicas so the metadata Raft quorum tolerates
+# the loss of one member (quorum = 2 of 3).
+#
+# NO SECURITY: the controller listener runs PLAINTEXT with no authentication.
+# This is a lab-only configuration.
+apiVersion: platform.confluent.io/v1beta1
+kind: KRaftController
+metadata:
+  name: kraftcontroller
+  namespace: kafka-lb-lab
+spec:
+  replicas: 3
+
+  image:
+    application: docker.io/confluentinc/cp-server:7.9.8
+    init: docker.io/confluentinc/confluent-init-container:3.3.0
+    pullPolicy: IfNotPresent
+
+  dataVolumeCapacity: 4Gi
+  storageClass:
+    name: standard
+
+  # Docker Desktop is a SINGLE node, so anti-affinity must be relaxed or the
+  # 2nd and 3rd replicas would stay Pending forever.
+  oneReplicaPerNode: false
+
+  podTemplate:
+    resources:
+      requests:
+        cpu: 200m
+        memory: 1Gi
+      limits:
+        cpu: "1"
+        memory: 2Gi
+
+  listeners:
+    controller:
+      tls:
+        enabled: false

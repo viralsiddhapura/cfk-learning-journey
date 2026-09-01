@@ -1,0 +1,22 @@
+# Schema Registry external access.
+#
+# UNLIKE Kafka, this is a plain HTTP service with NO partition affinity, so a
+# single round-robin LoadBalancer in front of BOTH replicas is correct.
+# This is the "textbook" load balancer case - one VIP, N identical backends.
+apiVersion: v1
+kind: Service
+metadata:
+  name: schemaregistry-lb
+  namespace: kafka-lb-lab
+  labels:
+    app: schemaregistry
+spec:
+  type: LoadBalancer
+  selector:
+    app: schemaregistry
+    platform.confluent.io/type: schemaregistry
+  ports:
+    - name: sr-http
+      port: 8081
+      targetPort: 8081
+      protocol: TCP

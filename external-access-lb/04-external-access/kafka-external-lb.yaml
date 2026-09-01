@@ -1,0 +1,86 @@
+# ---------------------------------------------------------------------------
+# The external access layer for Kafka.
+#
+# PORT MAP (must match spec.listeners.external.externalAccess.portOffset=9093):
+#   localhost:9092 -> bootstrap  (any broker; used ONLY for the first metadata call)
+#   localhost:9093 -> kafka-0    (must reach ONLY kafka-0)
+#   localhost:9094 -> kafka-1    (must reach ONLY kafka-1)
+#   localhost:9095 -> kafka-2    (must reach ONLY kafka-2)
+#
+# WHY the per-broker Services cannot be load balanced:
+#   Kafka clients are partition-aware. After bootstrap they are told
+#   "partition 3 leader is localhost:9094". If localhost:9094 round-robined
+#   across brokers, the client would hit a broker that is not the leader and
+#   get NOT_LEADER_OR_FOLLOWER. So the per-broker Services deliberately select
+#   exactly ONE pod. Only the bootstrap Service actually balances.
+# ---------------------------------------------------------------------------
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka-bootstrap-lb
+  namespace: kafka-lb-lab
+  labels:
+    app: kafka
+    role: bootstrap
+spec:
+  type: LoadBalancer
+  # externalTrafficPolicy Local preserves the client source IP. On a single-node
+  # Docker Desktop it makes no practical difference; on a real cloud LB it avoids
+  # a second hop. Left as Cluster here so the bootstrap can reach any broker.
+  externalTrafficPolicy: Cluster
+  selector:
+    app: kafka
+    platform.confluent.io/type: kafka
+  ports:
+    - name: kafka-bootstrap
+      port: 9092
+      targetPort: 9092
+      protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka-0-lb
+  namespace: kafka-lb-lab
+  labels: { app: kafka, role: broker, broker-id: "0" }
+spec:
+  type: LoadBalancer
+  selector:
+    statefulset.kubernetes.io/pod-name: kafka-0
+  ports:
+    - name: kafka-broker
+      port: 9093
+      targetPort: 9092
+      protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka-1-lb
+  namespace: kafka-lb-lab
+  labels: { app: kafka, role: broker, broker-id: "1" }
+spec:
+  type: LoadBalancer
+  selector:
+    statefulset.kubernetes.io/pod-name: kafka-1
+  ports:
+    - name: kafka-broker
+      port: 9094
+      targetPort: 9092
+      protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka-2-lb
+  namespace: kafka-lb-lab
+  labels: { app: kafka, role: broker, broker-id: "2" }
+spec:
+  type: LoadBalancer
+  selector:
+    statefulset.kubernetes.io/pod-name: kafka-2
+  ports:
+    - name: kafka-broker
+      port: 9095
+      targetPort: 9092
+      protocol: TCP

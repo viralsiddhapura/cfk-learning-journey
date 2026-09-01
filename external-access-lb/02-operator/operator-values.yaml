@@ -1,0 +1,12 @@
+# CFK operator is shared across this machine and runs namespace-scoped.
+# Adding kafka-lb-lab is ADDITIVE - the pre-existing watched namespaces are
+# preserved so other labs on this cluster keep reconciling.
+namespaced: true
+
+namespaceList:
+  - cfk-system
+  - oauth-mtls-lab
+  - production-mtls
+  - kafka-lb-lab
+
+replicas: 2

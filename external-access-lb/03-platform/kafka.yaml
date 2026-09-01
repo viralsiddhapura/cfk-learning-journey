@@ -1,0 +1,74 @@
+# 3-broker Kafka cluster, NO security (PLAINTEXT everywhere).
+#
+# EXTERNAL ACCESS - the important part of this lab:
+#   Docker Desktop publishes every LoadBalancer Service on 127.0.0.1, so two
+#   Services cannot share a host port. CFK's default `loadBalancer` mode gives
+#   the bootstrap and all 3 brokers the SAME port (9092) on DIFFERENT DNS
+#   names - which collides here and leaves 3 of the 4 Services <pending>.
+#
+#   `staticForPortBasedRouting` instead advertises ONE host with a DISTINCT
+#   port per broker, which is exactly what a single-IP environment needs.
+#   CFK only sets advertised.listeners; we supply the Services in 04-external-access/.
+apiVersion: platform.confluent.io/v1beta1
+kind: Kafka
+metadata:
+  name: kafka
+  namespace: kafka-lb-lab
+spec:
+  replicas: 3
+
+  image:
+    application: docker.io/confluentinc/cp-server:7.9.8
+    init: docker.io/confluentinc/confluent-init-container:3.3.0
+    pullPolicy: IfNotPresent
+
+  dataVolumeCapacity: 8Gi
+  storageClass:
+    name: standard
+
+  # Single-node Docker Desktop: all 3 brokers must be schedulable on one node.
+  oneReplicaPerNode: false
+
+  podTemplate:
+    resources:
+      requests:
+        cpu: 300m
+        memory: 1500Mi
+      limits:
+        cpu: "2"
+        memory: 3Gi
+
+  listeners:
+    internal:
+      tls:
+        enabled: false
+    replication:
+      tls:
+        enabled: false
+    external:
+      tls:
+        enabled: false
+      externalAccess:
+        type: staticForPortBasedRouting
+        staticForPortBasedRouting:
+          # 127.0.0.1, NOT "localhost". On macOS `localhost` resolves to ::1
+          # first, but Docker Desktop binds LoadBalancer ports on IPv4 only, so
+          # every client burns a failed IPv6 connect + retry per broker.
+          host: 127.0.0.1
+          portOffset: 9093
+
+  dependencies:
+    kRaftController:
+      clusterRef:
+        name: kraftcontroller
+        namespace: kafka-lb-lab
+
+  configOverrides:
+    server:
+      - default.replication.factor=3
+      - min.insync.replicas=2
+      - offsets.topic.replication.factor=3
+      - transaction.state.log.replication.factor=3
+      - transaction.state.log.min.isr=2
+      - auto.create.topics.enable=false
+      - unclean.leader.election.enable=false
