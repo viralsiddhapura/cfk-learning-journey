@@ -1,0 +1,16 @@
+---
+# Six partitions ensure the smoke test can exercise partition leaders across
+# all three brokers. KafkaTopic is reconciled by Confluent for Kubernetes.
+apiVersion: platform.confluent.io/v1beta1
+kind: KafkaTopic
+metadata:
+  name: orders
+  namespace: kafka-nginx-lab
+spec:
+  replicas: 3
+  partitionCount: 6
+  kafkaClusterRef:
+    name: kafka
+    namespace: kafka-nginx-lab
+  configs:
+    min.insync.replicas: "2"

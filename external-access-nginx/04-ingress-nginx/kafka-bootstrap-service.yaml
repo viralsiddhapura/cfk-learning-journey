@@ -1,0 +1,37 @@
+---
+# Bootstrap is the only route allowed to select every broker. It is used for
+# metadata discovery; clients then connect to the advertised broker ports.
+#
+# Adapted from Confluent's external-access-static-port-based example at the
+# repository snapshot recorded in this directory's README. Local changes are
+# limited to the namespace and additional recommended Kubernetes app labels.
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka-bootstrap
+  namespace: kafka-nginx-lab
+  annotations:
+    platform.confluent.io/cr-name: kafka
+    platform.confluent.io/namespace: kafka-nginx-lab
+    platform.confluent.io/type: kafka
+    prometheus.io/port: "7778"
+    prometheus.io/scrape: "true"
+  labels:
+    confluent-platform: "true"
+    cr-name: kafka
+    type: kafka
+    app.kubernetes.io/name: kafka-bootstrap
+    app.kubernetes.io/part-of: kafka-nginx-lab
+spec:
+  ports:
+    - name: external
+      port: 9092
+      protocol: TCP
+      targetPort: 9092
+  selector:
+    app: kafka
+    clusterId: kafka-nginx-lab
+    confluent-platform: "true"
+    type: kafka
+  sessionAffinity: None
+  type: ClusterIP

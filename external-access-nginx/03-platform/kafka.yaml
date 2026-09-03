@@ -1,0 +1,78 @@
+---
+# Three plaintext Kafka brokers for the local NGINX TCP-routing lab.
+#
+# CFK configures the advertised external listener endpoints but deliberately
+# does not create the static external-routing resources. The ingress-nginx TCP
+# map must route 9093/9094/9095 one-to-one to kafka-0/1/2 respectively.
+apiVersion: platform.confluent.io/v1beta1
+kind: Kafka
+metadata:
+  name: kafka
+  namespace: kafka-nginx-lab
+  annotations:
+    platform.confluent.io/use-log4j1: "true"
+spec:
+  replicas: 3
+
+  image:
+    application: docker.io/confluentinc/cp-server:7.9.8
+    init: docker.io/confluentinc/confluent-init-container:3.3.0
+    pullPolicy: IfNotPresent
+
+  dataVolumeCapacity: 8Gi
+  storageClass:
+    name: standard
+
+  # Docker Desktop supplies one Kubernetes node. This setting is for the lab
+  # only; production brokers should be spread across distinct failure domains.
+  oneReplicaPerNode: false
+
+  podTemplate:
+    resources:
+      requests:
+        cpu: 300m
+        memory: 1500Mi
+      limits:
+        cpu: "2"
+        memory: 3Gi
+
+  listeners:
+    internal:
+      tls:
+        enabled: false
+    replication:
+      tls:
+        enabled: false
+    external:
+      tls:
+        enabled: false
+      externalAccess:
+        type: staticForPortBasedRouting
+        staticForPortBasedRouting:
+          # This endpoint is reachable only by clients running on the host.
+          # Use a routable DNS name instead for clients on another machine.
+          host: 127.0.0.1
+          portOffset: 9093
+
+  dependencies:
+    kRaftController:
+      clusterRef:
+        name: kraftcontroller
+        namespace: kafka-nginx-lab
+
+  # Control Center (Legacy) reads broker metrics from _confluent-metrics.
+  metricReporter:
+    enabled: true
+    replicationFactor: 3
+    tls:
+      enabled: false
+
+  configOverrides:
+    server:
+      - default.replication.factor=3
+      - min.insync.replicas=2
+      - offsets.topic.replication.factor=3
+      - transaction.state.log.replication.factor=3
+      - transaction.state.log.min.isr=2
+      - auto.create.topics.enable=false
+      - unclean.leader.election.enable=false

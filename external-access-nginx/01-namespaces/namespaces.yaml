@@ -1,0 +1,14 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kafka-nginx-lab
+  labels:
+    app.kubernetes.io/part-of: kafka-nginx-lab
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ingress-nginx
+  labels:
+    app.kubernetes.io/part-of: kafka-nginx-lab

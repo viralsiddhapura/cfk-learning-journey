@@ -1,0 +1,45 @@
+---
+# Final community ingress-nginx chart. The project retired in March 2026;
+# this pinned configuration is for the local learning lab only.
+#
+# This file is the functional, protocol-correct equivalent of the TCP routing
+# installed by the official Confluent external-access-static-port-based
+# example. See this directory's README for exact upstream provenance and the
+# reason its similarly named HTTP Ingress manifest is not copied here.
+controller:
+  replicaCount: 1
+
+  ingressClass: nginx
+  ingressClassResource:
+    name: nginx
+    enabled: true
+    default: false
+    controllerValue: k8s.io/ingress-nginx
+
+  service:
+    type: LoadBalancer
+    externalTrafficPolicy: Local
+    enableHttp: true
+    enableHttps: false
+
+  config:
+    # Kafka clients keep TCP connections open. The chart default is 600s.
+    proxy-stream-timeout: "3600s"
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: "1"
+      memory: 512Mi
+
+# The chart owns and renders the NGINX stream ConfigMap, controller command
+# argument, container ports, and LoadBalancer Service ports from this one map.
+# These are raw TCP routes; no HTTP Ingress object participates in Kafka
+# traffic. Do not also apply a hand-written copy of those Helm-owned resources.
+tcp:
+  "9092": "kafka-nginx-lab/kafka-bootstrap:9092"
+  "9093": "kafka-nginx-lab/kafka-0-internal:9092"
+  "9094": "kafka-nginx-lab/kafka-1-internal:9092"
+  "9095": "kafka-nginx-lab/kafka-2-internal:9092"

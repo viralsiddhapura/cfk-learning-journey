@@ -1,0 +1,37 @@
+---
+# Three KRaft controllers provide a 2-of-3 metadata quorum. This lab runs on
+# one Docker Desktop node, so strict one-pod-per-node scheduling is disabled.
+apiVersion: platform.confluent.io/v1beta1
+kind: KRaftController
+metadata:
+  name: kraftcontroller
+  namespace: kafka-nginx-lab
+  annotations:
+    platform.confluent.io/use-log4j1: "true"
+spec:
+  replicas: 3
+
+  image:
+    application: docker.io/confluentinc/cp-server:7.9.8
+    init: docker.io/confluentinc/confluent-init-container:3.3.0
+    pullPolicy: IfNotPresent
+
+  dataVolumeCapacity: 4Gi
+  storageClass:
+    name: standard
+
+  oneReplicaPerNode: false
+
+  podTemplate:
+    resources:
+      requests:
+        cpu: 200m
+        memory: 1Gi
+      limits:
+        cpu: "1"
+        memory: 2Gi
+
+  listeners:
+    controller:
+      tls:
+        enabled: false

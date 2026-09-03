@@ -29,3 +29,5 @@ production/02-security/runtime/pki/
 .env
 .env.*
 !*.env.example
+
+*.venv

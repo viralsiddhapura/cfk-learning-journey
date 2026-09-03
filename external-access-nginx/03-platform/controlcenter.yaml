@@ -1,0 +1,56 @@
+---
+# Optional lab-sized Control Center (Legacy) for Confluent Platform 7.9.8.
+# It connects over Kafka's internal listener; only its HTTP UI uses an Ingress.
+apiVersion: platform.confluent.io/v1beta1
+kind: ControlCenter
+metadata:
+  name: controlcenter
+  namespace: kafka-nginx-lab
+  annotations:
+    platform.confluent.io/use-log4j1: "true"
+spec:
+  replicas: 1
+
+  image:
+    application: docker.io/confluentinc/cp-enterprise-control-center:7.9.8
+    init: docker.io/confluentinc/confluent-init-container:3.3.0
+    pullPolicy: IfNotPresent
+
+  dataVolumeCapacity: 10Gi
+  storageClass:
+    name: standard
+
+  # Deliberately smaller than Confluent's production sizing guidance. These
+  # resources and JVM settings are intended only for this small local lab.
+  podTemplate:
+    resources:
+      requests:
+        cpu: 500m
+        memory: 2Gi
+      limits:
+        cpu: "2"
+        memory: 4Gi
+
+  dependencies:
+    kafka:
+      bootstrapEndpoint: kafka.kafka-nginx-lab.svc.cluster.local:9071
+      tls:
+        enabled: false
+
+  configOverrides:
+    jvm:
+      - "-Xms1g"
+      - "-Xmx2g"
+
+    server:
+      - confluent.controlcenter.mode.enable=all
+      - confluent.controlcenter.topic.inspection.enable=true
+      - confluent.controlcenter.internal.topics.replication=3
+      - confluent.controlcenter.command.topic.replication=3
+      - confluent.monitoring.interceptor.topic.replication=3
+      - confluent.metrics.topic.replication=3
+
+      # One partition is enough for this small lab and lowers local overhead.
+      - confluent.controlcenter.internal.topics.partitions=1
+      - confluent.monitoring.interceptor.topic.partitions=1
+      - confluent.metrics.topic.partitions=1

@@ -1,0 +1,28 @@
+---
+# Control Center is HTTP, so it can use a normal Kubernetes Ingress. Kafka
+# cannot: Kafka uses the raw TCP mappings in values.yaml.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: controlcenter
+  namespace: kafka-nginx-lab
+  labels:
+    app.kubernetes.io/name: controlcenter
+    app.kubernetes.io/part-of: kafka-nginx-lab
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "30"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: controlcenter.localhost
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: controlcenter
+                port:
+                  number: 9021
